@@ -129,7 +129,7 @@ dialog .hint{font-size:.88rem;margin:9px 0 18px}
  .cta{gap:9px}.primary{padding:0 15px;font-size:.88rem;height:40px}.feature .save{width:40px;height:40px}
  .slide-controls{right:17px;bottom:24px;gap:7px}.slide-controls>button{width:35px;height:35px}.dots{position:absolute;bottom:335px;right:0;margin:0;background:#0a0b1599;padding:0 5px;border-radius:20px}.dots button{height:24px}
  #feed{grid-template-columns:1fr;gap:20px}.visual{aspect-ratio:2.05}.copy{padding:18px 19px 21px}h3{font-size:1.24rem}.rows .card{padding:11px}.rows .visual{width:26%;aspect-ratio:1}.rows h3{font-size:1rem}.rows .copy{padding-right:28px}.rows .save{width:28px;height:28px;right:6px;top:6px}
- #tabs button{height:37px;padding:0 14px}dialog{padding:20px}.toolbar{margin-right:-4.3%}#tabs{padding-right:20px}.actions{gap:10px}
+ #tabs button{height:37px;padding:0 14px}dialog{padding:20px}.toolbar{margin-right:-4.3%}#tabs{margin-right:0;padding-right:20px}.actions{gap:10px}
 }
 @media(max-width:450px){#avatar{display:none}.brand svg{width:25px}.topbar{gap:15px}nav{gap:12px}#mobileSearch,#prefs{width:30px}.feature{padding-inline:17px}.slide-controls{right:14px}.dots{bottom:330px}}
 @media(max-width:365px){.brand{font-size:1.17rem;gap:5px}nav button{font-size:.78rem}.topbar{gap:11px}.feature .primary svg{display:none}.feature .primary{padding:0 11px}.fresh{font-size:.72rem}h1{font-size:1.4rem}}
