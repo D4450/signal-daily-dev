@@ -15,9 +15,9 @@ test('refresh deduplicates and retains the last good feed if sources fail',async
   let item
   const store={read:async()=>item,write:async(_,v)=>{item=v}}
   const a={title:'Testing live news',url:'https://example.org',date:Date.now()}
-  await update(store,async()=>[a])
+  await update(store,async()=>[a],async()=>[])
   assert.equal(item.articles.filter(x=>x.url===a.url).length,1)
-  await assert.rejects(update(store,async()=>[]))
+  await assert.rejects(update(store,async()=>[],async()=>[]))
   assert.equal((await feed(store)).articles[0].url,a.url)
 })
 test('cron and manual refresh permissions',async()=>{
@@ -28,16 +28,16 @@ test('cron and manual refresh permissions',async()=>{
 })
 test('personalization stays in this browser',async()=>{
   const nodes={},events={},saved={}
-  const element=id=>nodes[id]??={innerHTML:'',textContent:'',value:'',classList:{add(){},remove(){},toggle(){}},dataset:{},addEventListener(){},setAttribute(){},scrollIntoView(){},querySelector:()=>element('sub'),showModal(){this.open=true},close(){this.open=false}}
+  const element=id=>nodes[id]??={style:{setProperty(){}},innerHTML:'',textContent:'',value:'',classList:{add(){},remove(){},toggle(){}},dataset:{},addEventListener(){},setAttribute(){},scrollIntoView(){},querySelector:()=>element('sub'),showModal(){this.open=true},close(){this.open=false}}
   const document={getElementById:element,querySelector:()=>element('nav'),querySelectorAll:()=>[],addEventListener:(name,fn)=>events[name]=fn}
   const raw=JSON.parse(fs.readFileSync('lib/baseline.json'))
-  raw.checked=Date.now()
+  raw.checked=Date.now();raw.releases=[];raw.sources=[]
   const calls=[]
-  const context=vm.createContext({document,window:{scrollTo(){}},setInterval(){},setTimeout(){},clearTimeout(){},localStorage:{getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v},fetch:async path=>{calls.push(path);return Response.json(raw)}})
+  const context=vm.createContext({document,window:{scrollTo(){},addEventListener(){}},setInterval(){},setTimeout(){},clearTimeout(){},localStorage:{getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v},fetch:async path=>{calls.push(path);return Response.json(raw)}})
   await vm.runInContext(fs.readFileSync('ui/client.js','utf8'),context)
-  assert(nodes.hero.innerHTML.includes('Read article'))
+  assert(nodes.feed.innerHTML.includes('Read article'))
   assert(nodes.status.title.endsWith('IST'))
-  events.click({target:{closest:()=>({dataset:{save:'0'}})}})
+  events.click({target:{closest:()=>({dataset:{save:'0'},classList:{toggle(){}},setAttribute(){}})}})
   nodes.saved.onclick()
   assert(nodes.feed.innerHTML.includes('Remove from saved'))
   nodes.home.onclick()
@@ -50,4 +50,35 @@ test('personalization stays in this browser',async()=>{
   nodes.settings.onsubmit({preventDefault(){}})
   assert.deepEqual(JSON.parse(saved.devSettings).keywords,['testbed','AI'])
   assert.deepEqual(calls,['/api/feed'])
+})
+
+import {releaseSources,parseReleases,mergeReleases} from '../lib/releases.js'
+test('model variants, expired catalog listings and non-release links stay out',()=>{
+  const created=Date.now()/1000-100
+  const model={title:'Model',name:'Model',description:'Example model',id:'dev/model',created}
+  const items=parseReleases(releaseSources[0],JSON.stringify({data:[model,{...model,id:'dev/model:free'},{...model,created:created-31*86400},{...model,id:'../test'}]}))
+  assert.deepEqual(items.map(x=>x.url),['https://openrouter.ai/dev/model'])
+  assert.equal(mergeReleases(items,[{...items[0],url:'https://huggingface.co/dev/model'}]).length,1)
+})
+test('preprints use the original date and canonical arXiv page',()=>{
+  const date=new Date(Date.now()-86400000).toISOString()
+  const item='<entry><id>http://arxiv.org/abs/2601.00001v2</id><title>Quantum circuits</title><published>'+date+'</published><updated>'+new Date().toISOString()+'</updated><summary>Qubits</summary></entry>'
+  const [paper]=parseReleases(releaseSources[3],item)
+  assert.equal(paper.url,'https://arxiv.org/abs/2601.00001')
+  assert.equal(paper.date,Date.parse(date))
+})
+test('stable releases stay available if a source fails, with visible status',async()=>{
+  const source=releaseSources.find(s=>s.name==='Qiskit')
+  const tool={tag_name:'1.1',published_at:new Date().toISOString(),html_url:source.url+'/tag/1.1'}
+  assert.equal(parseReleases(source,JSON.stringify({...tool,prerelease:true})).length,0)
+  const releases=parseReleases(source,JSON.stringify(tool))
+  let item
+  const storage={read:async()=>item,write:async(_,v)=>{item=v}}
+  const news=async()=>[{title:'Article',date:Date.now(),url:'https://example.org/news'}]
+  await update(storage,news,async s=>s===source?releases:[])
+  assert.equal(item.releases[0].title,'Qiskit 1.1')
+  item.sources.find(s=>s.name==='Qiskit').checked=0
+  await update(storage,news,async()=>{throw Error('offline')})
+  assert.equal(item.sources.find(s=>s.name==='Qiskit').ok,false)
+  assert.equal(item.releases[0].url,tool.html_url)
 })
