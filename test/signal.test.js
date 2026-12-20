@@ -82,3 +82,11 @@ test('stable releases stay available if a source fails, with visible status',asy
   assert.equal(item.sources.find(s=>s.name==='Qiskit').ok,false)
   assert.equal(item.releases[0].url,tool.html_url)
 })
+test('Atom sources use publication dates and publisher links',()=>{
+ const date=new Date(Date.now()-86400000).toISOString()
+ const sample='<feed><entry><title type="html"><![CDATA[New AI]]></title><link rel="alternate" type="text/html" href="https://example.org/report"/><updated>'+new Date().toISOString()+'</updated><published>'+date+'</published><summary>Details</summary></entry></feed>'
+ const [item]=parseFeed(sample,sources.find(s=>s[1]==='The Verge'))
+ assert.equal(item.date,Date.parse(date))
+ assert.equal(item.summary,'Details')
+ assert.equal(item.url,'https://example.org/report')
+})

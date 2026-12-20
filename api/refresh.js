@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto'
+import { sources } from '../lib/feeds.js'
 import { storage } from '../lib/store.js'
 import { update, feed } from '../lib/news.js'
 
@@ -17,7 +18,7 @@ async function run(manual){
     const old=await feed(storage)
     const now=Date.now()
     const cutoff=Math.floor((now-3.5*3600000)/86400000)*86400000+3.5*3600000
-    if(old.sources&&!old.initial&&now-old.checked<300000&&old.checked>=cutoff){
+    if(old.sources?.filter(s=>s.kind==='news').length===sources.length&&!old.initial&&now-old.checked<300000&&old.checked>=cutoff){
       return {checked:old.checked,count:old.count,stories:old.articles.length,releases:old.releases.length,persisted:true}
     }
   }
