@@ -1,6 +1,6 @@
 # Signal
 
-A personal daily news reader with live articles on AI, quantum computing, robotics, space, and computing hardware. Anyone with the production URL can read the news. Saved articles and keywords live only in the current browser. The server does not receive bookmarks or keywords.
+A personal daily news reader with live articles on AI, quantum computing, AI chips, data centers, AI research, AI engineering, robotics, space and computing hardware. Anyone with the production URL can read the news. Saved articles and keywords live only in the current browser. The server does not receive bookmarks or keywords.
 
 ## Deployment
 
@@ -18,10 +18,16 @@ The production project is connected to a private Vercel Blob store. BLOB_READ_WR
 
 ## News and new releases
 
-The News tab reads publisher RSS feeds configured in lib/feeds.js. New releases (#releases) is built separately by lib/releases.js. It combines OpenRouter catalog listings, recent trending Hugging Face model cards, AI preprints featured by Hugging Face Daily Papers, quantum computing preprints from arXiv, and stable GitHub releases from selected AI, robotics and quantum projects. Listing dates indicate catalog availability. Papers link to their original arXiv abstract. Release cards link directly to the versioned notes.
+News uses publisher feeds configured in lib/feeds.js. The server orders stories using recency, subject expertise, independent reporting, and first-party announcements in lib/order.js. These are editorial heuristics. They do not establish factual accuracy. The client boosts matching keywords and spaces out similar sources and topics.
 
-The All view balances models, papers and tools. Type filters show recent items first, with keyword matches prioritized. Releases expire after 30 days. Check Sources for the status of each feed. On partial failure the cache retains previous results. The private Blob store contains only feed data. Visitor interests and saved items remain in browser storage.
+New releases (#releases) is built separately by lib/releases.js. It combines OpenRouter listings, trending Hugging Face model cards, preprints featured by Hugging Face Daily Papers, arXiv submissions in four technical fields and stable GitHub releases. Listing dates indicate catalog availability. Preprints use original submission dates. The All view balances models, papers and tools.
 
-## Phone and desktop controls
+The date menu filters by publication date in Asia/Kolkata. Today starts at midnight, This week starts Monday and This month starts on the first. Filters apply to News, New releases and Saved. Check Sources to see individual feed health. Feed history accumulates as publishers are checked, with up to 31 days retained. It is not a comprehensive historical archive.
 
-Swipe vertically in the story area or use the previous and next buttons. On desktop, the arrow keys and Page Up or Page Down also work. The list button switches to a scrollable index. Filter topics by scrolling horizontally. The Sources button is the database icon in the top bar on mobile. Use the share button to open the native share sheet or copy a direct publisher link. Reduced motion settings disable the entrance animations.
+## Reading
+
+Select a headline or picture for the Signal reader. The feed API omits the text blocks. The reader requests /api/read by story ID. The server uses syndicated text or a permitted public article container from a fixed list of publisher origins. When only excerpts, abstracts or release notes are available, the reader identifies them. The original page is linked separately. Direct links depend on the item remaining in the current feed. Bookmarks keep the local summary after it expires.
+
+The scroll view is the default. The swipe view supports vertical swipes, previous and next buttons, arrow keys and Page Up or Page Down. Scroll the topic strip horizontally. Use the D button to change interests. Use Aa to adjust text size. Reduced motion settings disable animations.
+
+The server stores the rolling briefing in a compressed private Blob. It reads the previous JSON format as a fallback until the first successful refresh.

@@ -6,65 +6,89 @@
 <meta name="theme-color" content="#ffffff">
 <title>Signal · Dev’s daily briefing</title>
 <meta name="description" content="Dev’s daily news, fresh AI models, research papers, and tool releases.">
-<link rel="preload" href="/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/signal.svg" type="image/svg+xml">
 <style>/*styles*/</style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
 <header>
  <div class="wrap topbar">
-  <a class="brand" href="/" aria-label="Signal home"><svg width="42" viewBox="0 0 42 34" aria-hidden="true"><path fill="currentColor" d="M0 32 11 2h8L8 32zm11.5 0 11-30h8l-11 30zM23 32 34 2h8L31 32z"/></svg>SIGNAL</a>
+  <a class="brand" href="/" aria-label="Signal home"><svg viewBox="0 0 32 32" width="31" aria-hidden="true"><g fill="currentColor" transform="skewX(-15) translate(5 0)"><rect x="2" y="9" width="7" height="19" rx="3.5"/><rect x="12" y="2" width="7" height="28" rx="3.5"/><rect x="22" y="5" width="7" height="18" rx="3.5"/></g></svg>Signal</a>
   <nav aria-label="Feeds">
    <button id="home" class="active"><i data-icon="feed"></i>News</button>
-   <button id="releaseTab"><i data-icon="bolt"></i>New releases</button>
+   <button id="releaseTab"><i data-icon="model"></i>New releases</button>
    <button id="saved"><i data-icon="save"></i>Saved</button>
   </nav>
   <div class="tools">
-   <label class="search"><i data-icon="search"></i><input id="find" placeholder="Search news" aria-label="Search news" type="search" autocomplete="off"><kbd>/</kbd></label>
+   <label class="search"><i data-icon="search"></i><input id="find" placeholder="Search news" aria-label="Search news" type="search" autocomplete="off"></label>
    <button id="mobileSearch" class="icon" aria-label="Search"><i data-icon="search"></i></button>
-   <button id="prefs" aria-label="Personalize feed"><i data-icon="adjust"></i><span>Personalize</span></button>
-   <button id="sourcesBtn" aria-label="Sources"><i data-icon="sources"></i><span>Sources</span></button>
+   <button id="sourcesBtn" aria-label="Sources">Sources</button>
+   <button id="prefs" title="Personalize feed" aria-label="Personalize feed">D</button>
   </div>
  </div>
 </header>
-<main class="wrap">
+<main id="stream"><div class="wrap shell">
  <div class="intro">
-  <div class="hello"><h1 id="greeting">Welcome back, Dev.</h1><div id="today"></div></div>
-  <div class="fresh"><span id="status" aria-live="polite">Checking sources</span><button id="refresh" class="icon" aria-label="Refresh feeds" title="Refresh feeds"><i data-icon="refresh"></i></button></div>
+  <div class="hello"><h1 id="greeting">Welcome back, Dev</h1><div id="today" hidden></div></div>
+  <div class="fresh">
+   <label class="date-filter" title="Publication date in India"><span id="rangeLabel">All dates</span><i data-icon="down"></i>
+    <select id="range" aria-label="Publication date in India">
+     <option value="all">All dates</option>
+     <option value="today">Today</option>
+     <option value="week">This week</option>
+     <option value="month">This month</option>
+    </select>
+   </label>
+   <span id="status" aria-live="polite">Checking sources</span><button id="refresh" class="icon" aria-label="Refresh feeds" title="Refresh feeds"><i data-icon="refresh"></i></button></div>
  </div>
  <div class="toolbar">
   <div id="tabs" aria-label="Filter by topic"></div>
   <div class="viewOptions">
    <label id="releaseTopic" hidden><select id="topicChoice" aria-label="Filter releases by topic"></select><i data-icon="down"></i></label>
    <div class="layout">
-    <button class="icon active" id="focus" title="Swipe view" aria-label="Swipe view"><i data-icon="focus"></i></button>
-    <button class="icon" id="list" title="List view" aria-label="List view"><i data-icon="list"></i></button>
+    <button class="icon" id="focus" title="Swipe view" aria-label="Swipe view"><i data-icon="focus"></i></button>
+    <button class="icon" id="list" title="Scroll view" aria-label="Scroll view"><i data-icon="list"></i></button>
    </div>
   </div>
  </div>
- <section id="feed" class="deck loading" aria-label="News articles" tabindex="0"><div class="empty">Loading your briefing…</div></section>
- <div id="progress">
+ <section id="feed" class="rows loading" aria-label="News articles" tabindex="0"><div class="empty">Loading your briefing…</div></section>
+ <div id="progress" hidden>
   <span id="position"></span>
   <label class="track"><input aria-label="Jump to story" id="jump" type="range" min="1" max="1" value="1"></label>
   <span class="hint"><i data-icon="mouse"></i><span>Scroll to explore</span></span>
   <button id="up" aria-label="Previous item"><i data-icon="up"></i></button><button id="next" aria-label="Next item"><i data-icon="down"></i></button>
  </div>
-</main>
+</div></main>
 </div>
+<section id="reader" role="region" aria-label="Reader" hidden>
+ <div class="reading-bar">
+  <div class="reader-controls">
+   <button id="back" aria-label="Back to feed"><i data-icon="left"></i><span>Back</span></button>
+   <div class="reading-tools">
+    <button id="typeSize" title="Reading size" aria-label="Reading size" aria-expanded="false">Aa</button>
+    <button id="readSave" aria-label="Save item" class="save"><i data-icon="save"></i></button>
+    <button id="readShare" aria-label="Share link"><i data-icon="share"></i></button>
+   </div>
+   <div id="sizes" hidden><button data-size="small">Small</button><button data-size="normal">Standard</button><button data-size="large">Large</button></div>
+  </div>
+  <div id="readingProgress"></div>
+ </div>
+ <article id="story" tabindex="-1"></article>
+</section>
 <dialog id="directory" aria-labelledby="dirTitle">
  <div class="dialog-title"><h2 id="dirTitle">Sources</h2><button class="icon" id="closeSources" aria-label="Close sources"><i data-icon="close"></i></button></div>
- <p>News comes from publisher feeds. Models use catalog listing dates, papers use preprint submission dates, and tools use stable release dates. Earlier items can stay visible when a feed is unavailable.</p>
+ <p>Dates use Indian time. Weeks start Monday. News comes from publisher feeds. Models use catalog listing dates, papers use preprint submission dates, and tools use stable release dates. Earlier items can stay visible when a feed is unavailable.</p>
  <div id="sourceList"></div>
 </dialog>
 <dialog id="personalize">
  <form id="settings">
   <div class="dialog-title"><h2>Personalize your feed</h2><button class="icon" type="button" aria-label="Close" id="close"><i data-icon="close"></i></button></div>
-  <p>Choose your topics and interests. Your preferences and saved articles stay in this browser.</p>
+  <p>Choose the stories you want to see. Preferences and bookmarks stay in this browser.</p>
   <fieldset><legend>Your topics</legend><div id="choices"></div></fieldset>
   <label for="keys">Interests to prioritize</label>
-  <input type="text" id="keys" maxlength="180" placeholder="AI agents, qubits, ISRO">
+  <input type="text" id="keys" maxlength="180" placeholder="AI agents, qubits, GPUs, ISRO">
   <p class="hint">Separate keywords with commas. Matching stories appear higher in your feed.</p>
   <div class="schedule"><i data-icon="clock"></i>Daily refresh at 9:00 AM IST</div>
   <div class="actions"><button type="button" id="reset">Reset to default</button><button class="primary" id="apply">Save changes</button></div>
