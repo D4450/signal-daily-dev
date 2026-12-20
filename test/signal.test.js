@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parseFeed,sources} from '../lib/feeds.js'
+import {parseFeed,sources,reviewTopics} from '../lib/feeds.js'
 import {feed,update} from '../lib/news.js'
 import refresh from '../api/refresh.js'
 import vm from 'node:vm'
@@ -140,4 +140,14 @@ test('broad feeds distinguish chips, data centers, engineering, research and off
  const text=items.map((title,i)=>'<item><title>'+title+'</title><pubDate>'+new Date().toUTCString()+'</pubDate><link>https://example.org/'+i+'</link></item>').join('')
  const rows=parseFeed(text,sources.find(s=>s[1]==='The Register'))
  assert.deepEqual(rows.map(a=>a.topic),['chips','centers','engineering','research'])
+})
+
+test('legacy stories get current filters and unrelated silicon mentions stay out of chips',()=>{
+ const rows=[
+   {source:'Ars Technica',topic:'chips',title:'Silicon Valley’s AI tools'},
+   {source:'SpaceNews',topic:'chips',title:'ForwardEdge ASIC partners with launch firm'},
+   {source:'Tom’s Hardware',topic:'hardware',title:'Best gaming PCs'},
+   {source:'Tom’s Hardware',topic:'hardware',title:'The future of AI silicon'}
+ ]
+ assert.deepEqual(reviewTopics(rows).map(a=>a.topic),['ai','space','chips'])
 })
